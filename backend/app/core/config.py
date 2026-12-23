@@ -14,5 +14,10 @@ class Settings(BaseSettings):
     allowed_db_hosts: str = "localhost,127.0.0.1"
     target_database_url: SecretStr | None = None
 
+    # Any provider with an OpenAI-compatible API works.
+    llm_api_key: SecretStr | None = None
+    llm_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai/"
+    llm_model: str = "gemini-3.8-flash"
+
 
 settings = Settings()
