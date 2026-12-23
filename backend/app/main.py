@@ -8,6 +8,7 @@ from app.ai.provider import LLMError
 from app.api import database, health, query
 from app.core.config import settings
 from app.database.manager import DatabaseError
+from app.security.sql_validator import SQLValidationError
 
 app = FastAPI(title=settings.app_name)
 
@@ -22,6 +23,11 @@ app.add_middleware(
 @app.exception_handler(DatabaseError)
 def database_error(request: Request, exc: DatabaseError):
     return JSONResponse({"detail": exc.message}, status_code=exc.status_code)
+
+
+@app.exception_handler(SQLValidationError)
+def sql_validation_error(request: Request, exc: SQLValidationError):
+    return JSONResponse({"detail": exc.message}, status_code=400)
 
 
 @app.exception_handler(LLMError)

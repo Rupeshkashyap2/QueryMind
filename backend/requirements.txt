@@ -6,3 +6,4 @@ sqlalchemy
 psycopg[binary]
 pytest
 httpx
+sqlglot>=30,<31
