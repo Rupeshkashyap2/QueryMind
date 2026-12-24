@@ -1,19 +1,26 @@
-import { useEffect, useState } from 'react'
-import { getHealth } from './services/api'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { ConnectionProvider } from './context/ConnectionContext'
+import AppLayout from './layouts/AppLayout'
+import ComingSoon from './pages/ComingSoon'
+import Connections from './pages/Connections'
+import Dashboard from './pages/Dashboard'
 
 export default function App() {
-  const [status, setStatus] = useState('Checking...')
-
-  useEffect(() => {
-    getHealth()
-      .then(() => setStatus('Backend connected'))
-      .catch(() => setStatus('Backend not reachable'))
-  }, [])
-
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center bg-slate-950 text-white">
-      <h1 className="text-4xl font-bold">QueryMind</h1>
-      <p className="mt-4 text-slate-300">{status}</p>
-    </main>
+    <BrowserRouter>
+      <ConnectionProvider>
+        <Routes>
+          <Route element={<AppLayout />}>
+            <Route index element={<Dashboard />} />
+            <Route path="connections" element={<Connections />} />
+            <Route path="workspace" element={<ComingSoon title="Query Workspace" />} />
+            <Route path="history" element={<ComingSoon title="Query History" />} />
+            <Route path="analytics" element={<ComingSoon title="Analytics" />} />
+            <Route path="settings" element={<ComingSoon title="Settings" />} />
+            <Route path="*" element={<ComingSoon title="Page not found" />} />
+          </Route>
+        </Routes>
+      </ConnectionProvider>
+    </BrowserRouter>
   )
 }
