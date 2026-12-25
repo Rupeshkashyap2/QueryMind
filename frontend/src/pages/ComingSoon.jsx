@@ -1,8 +1,15 @@
+import { Hammer } from 'lucide-react'
+import PageHeader from '../components/ui/PageHeader'
+import { card, muted } from '../components/ui/styles'
+
 export default function ComingSoon({ title }) {
   return (
     <>
-      <h1 className="text-2xl font-bold">{title}</h1>
-      <p className="mt-1 text-slate-500 dark:text-slate-400">We will build this page next.</p>
+      <PageHeader title={title}>This part of QueryMind is not built yet.</PageHeader>
+      <div className={`${card} flex flex-col items-center gap-2 py-16 text-center`}>
+        <Hammer className="text-indigo-500" />
+        <p className={`text-sm ${muted}`}>Coming in a later phase.</p>
+      </div>
     </>
   )
 }

@@ -1,40 +1,91 @@
+import { ArrowRight, Columns3, Eye, Link2, Table2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import PageHeader from '../components/ui/PageHeader'
+import { card, muted, primary } from '../components/ui/styles'
 import { useConnection } from '../context/ConnectionContext'
+import { getSchema } from '../services/api'
+
+const DEMO_QUESTIONS = [
+  'Show me the top 5 products based on total sales',
+  'Show total sales by region',
+  'Show monthly sales in 2026',
+]
 
 export default function Dashboard() {
-  const { status, tables, message } = useConnection()
+  const { status, message } = useConnection()
+  const [tables, setTables] = useState([])
+
+  useEffect(() => {
+    if (status !== 'connected') return
+    getSchema()
+      .then(({ data }) => setTables(data.tables))
+      .catch(() => setTables([]))
+  }, [status])
+
+  const columns = tables.flatMap((t) => t.columns)
+  const stats = [
+    ['Tables', tables.filter((t) => t.kind === 'table').length, Table2],
+    ['Views', tables.filter((t) => t.kind === 'view').length, Eye],
+    ['Columns', columns.length, Columns3],
+    ['Relationships', columns.filter((c) => c.references).length, Link2],
+  ]
+  const isDemo = tables.some((t) => t.name === 'sales')
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Welcome to QueryMind</h1>
-      <p className="mt-1 text-slate-500 dark:text-slate-400">
-        Ask questions about your database in plain English.
-      </p>
+      <PageHeader title="Welcome to QueryMind">Ask questions about your database in plain English.</PageHeader>
 
-      <section className="mt-6 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="font-semibold">Database</h2>
-        {status === 'checking' && <p className="mt-2 text-sm">Checking connection...</p>}
-        {status === 'connected' && (
-          <>
-            <p className="mt-2 text-sm">{tables.length} tables and views available</p>
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {tables.map((name) => (
-                <li key={name} className="rounded-md bg-slate-100 px-2 py-1 font-mono text-sm dark:bg-slate-800">
-                  {name}
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-        {status === 'disconnected' && (
-          <p className="mt-2 text-sm">
-            {message}{' '}
-            <Link to="/connections" className="text-indigo-600 underline dark:text-indigo-400">
-              Connect a database
-            </Link>
-          </p>
-        )}
-      </section>
+      {status === 'disconnected' && (
+        <div className={card}>
+          <p className="text-sm">{message}</p>
+          <Link to="/connections" className={`mt-3 ${primary}`}>
+            Connect a database <ArrowRight size={16} />
+          </Link>
+        </div>
+      )}
+
+      {status !== 'disconnected' && (
+        <>
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {stats.map(([label, value, Icon]) => (
+              <div key={label} className={card}>
+                <div className={`flex items-center justify-between text-sm ${muted}`}>
+                  {label}
+                  <Icon size={18} className="text-indigo-500" />
+                </div>
+                <p className="mt-2 text-3xl font-semibold">{tables.length ? value : '–'}</p>
+              </div>
+            ))}
+          </div>
+
+          {isDemo && (
+            <>
+              <h2 className="mt-8 mb-3 font-semibold">Try a question</h2>
+              <div className="grid gap-4 md:grid-cols-3">
+                {DEMO_QUESTIONS.map((q) => (
+                  <Link key={q} to={`/workspace?q=${encodeURIComponent(q)}`} className={`${card} group flex items-start justify-between gap-3 text-sm hover:border-indigo-400`}>
+                    {q}
+                    <ArrowRight size={16} className="shrink-0 text-slate-400 group-hover:text-indigo-500" />
+                  </Link>
+                ))}
+              </div>
+            </>
+          )}
+
+          <h2 className="mt-8 mb-3 font-semibold">Your tables</h2>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {tables.map((t) => (
+              <Link key={t.name} to="/schema" className={`${card} flex items-center justify-between py-3 hover:border-indigo-400`}>
+                <span className="font-mono text-sm">{t.name}</span>
+                <span className={`text-xs ${muted}`}>
+                  {t.kind === 'view' ? 'view · ' : ''}{t.columns.length} columns
+                </span>
+              </Link>
+            ))}
+          </div>
+        </>
+      )}
     </>
   )
 }

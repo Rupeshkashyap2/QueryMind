@@ -1,13 +1,16 @@
+import { CheckCircle2, Eye, EyeOff, Loader2, ShieldCheck, XCircle } from 'lucide-react'
 import { useState } from 'react'
+import PageHeader from '../components/ui/PageHeader'
+import { card, field, muted, primary } from '../components/ui/styles'
 import { useConnection } from '../context/ConnectionContext'
 import { connectDatabase, errorMessage } from '../services/api'
 
 const FIELDS = [
-  ['host', 'Host', 'text'],
-  ['port', 'Port', 'number'],
-  ['database', 'Database', 'text'],
-  ['username', 'Username', 'text'],
-  ['password', 'Password', 'password'],
+  ['host', 'Host', 'text', 'col-span-2'],
+  ['port', 'Port', 'number', 'col-span-1'],
+  ['database', 'Database', 'text', 'col-span-3'],
+  ['username', 'Username', 'text', 'col-span-3'],
+  ['password', 'Password', 'password', 'col-span-3'],
 ]
 
 const EMPTY = { host: 'localhost', port: '5432', database: '', username: '', password: '' }
@@ -15,6 +18,7 @@ const EMPTY = { host: 'localhost', port: '5432', database: '', username: '', pas
 export default function Connections() {
   const { refresh } = useConnection()
   const [form, setForm] = useState(EMPTY)
+  const [show, setShow] = useState(false)
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState(null)
 
@@ -38,47 +42,58 @@ export default function Connections() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Database Connections</h1>
-      <p className="mt-1 text-slate-500 dark:text-slate-400">
-        Connect a PostgreSQL database. Use a read-only user.
-      </p>
+      <PageHeader title="Database Connections">Connect a PostgreSQL database.</PageHeader>
 
-      <form
-        onSubmit={submit}
-        className="mt-6 max-w-md space-y-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
-      >
-        {FIELDS.map(([name, label, type]) => (
-          <label key={name} className="block text-sm font-medium">
-            {label}
-            <input
-              name={name}
-              type={type}
-              value={form[name]}
-              onChange={change}
-              required
-              autoComplete="off"
-              className="mt-1 w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 outline-indigo-500 dark:border-slate-700"
-            />
-          </label>
-        ))}
+      <div className="grid gap-4 lg:grid-cols-[28rem_1fr] lg:items-start">
+        <form onSubmit={submit} className={`${card} grid grid-cols-3 gap-4`}>
+          {FIELDS.map(([name, label, type, span]) => (
+            <div key={name} className={span}>
+              <label htmlFor={name} className="text-sm font-medium">{label}</label>
+              <div className="relative mt-1">
+                <input
+                  id={name}
+                  name={name}
+                  type={name === 'password' && show ? 'text' : type}
+                  value={form[name]}
+                  onChange={change}
+                  required
+                  autoComplete="off"
+                  className={field}
+                />
+                {name === 'password' && (
+                  <button type="button" onClick={() => setShow(!show)} className="absolute top-2.5 right-3 text-slate-400" aria-label={show ? 'Hide characters' : 'Show characters'}>
+                    {show ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full rounded-lg bg-indigo-600 py-2 font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
-        >
-          {loading ? 'Connecting...' : 'Connect'}
-        </button>
+          <button type="submit" disabled={loading} className={`col-span-3 ${primary}`}>
+            {loading && <Loader2 size={16} className="animate-spin" />}
+            {loading ? 'Connecting...' : 'Connect'}
+          </button>
 
-        {result && (
-          <p
-            role="status"
-            className={`text-sm ${result.ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}
-          >
-            {result.text}
-          </p>
-        )}
-      </form>
+          {result && (
+            <p role="status" className={`col-span-3 flex items-center gap-2 text-sm ${result.ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
+              {result.ok ? <CheckCircle2 size={16} /> : <XCircle size={16} />}
+              {result.text}
+            </p>
+          )}
+        </form>
+
+        <div className={card}>
+          <h2 className="flex items-center gap-2 font-semibold">
+            <ShieldCheck size={18} className="text-emerald-500" /> Keeping your data safe
+          </h2>
+          <ul className={`mt-3 list-disc space-y-2 pl-5 text-sm ${muted}`}>
+            <li>Use a read-only database user.</li>
+            <li>Superuser accounts are refused.</li>
+            <li>Only SELECT queries can run.</li>
+            <li>Your password is not saved in the browser.</li>
+          </ul>
+        </div>
+      </div>
     </>
   )
 }

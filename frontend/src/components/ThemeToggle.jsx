@@ -1,4 +1,6 @@
+import { Moon, Sun } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { secondary } from './ui/styles'
 
 function savedTheme() {
   try {
@@ -12,23 +14,25 @@ function savedTheme() {
 
 export default function ThemeToggle() {
   const [theme, setTheme] = useState(savedTheme)
+  const dark = theme === 'dark'
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark')
+    document.documentElement.classList.toggle('dark', dark)
     try {
       localStorage.setItem('theme', theme)
     } catch {
       // Not important if it cannot be saved.
     }
-  }, [theme])
+  }, [theme, dark])
 
   return (
     <button
       type="button"
-      onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-      className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+      onClick={() => setTheme(dark ? 'light' : 'dark')}
+      className={secondary}
+      aria-label={dark ? 'Light mode' : 'Dark mode'}
     >
-      {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+      {dark ? <Sun size={16} /> : <Moon size={16} />}
     </button>
   )
 }
