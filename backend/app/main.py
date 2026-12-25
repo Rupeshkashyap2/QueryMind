@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.ai.provider import LLMError
-from app.api import database, health, query
+from app.api import database, health, history, query
 from app.core.config import settings
 from app.database.manager import DatabaseError
 from app.security.sql_validator import SQLValidationError
@@ -50,3 +50,4 @@ def validation_error(request: Request, exc: RequestValidationError):
 app.include_router(health.router)
 app.include_router(database.router)
 app.include_router(query.router)
+app.include_router(history.router)

@@ -3,13 +3,14 @@ import time
 from datetime import date, datetime
 from decimal import Decimal
 
+from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 
 from app.core.config import settings
 from app.database.manager import DatabaseError, manager
 from app.schemas.query import ExecuteResponse
-from app.security.sql_validator import validate_sql
-from app.services import schema_service
+from app.security.sql_validator import SQLValidationError, validate_sql
+from app.services import history_service, schema_service
 
 
 def _to_json(value):
@@ -23,10 +24,33 @@ def _to_json(value):
     return str(value)
 
 
-def execute_sql(sql: str) -> ExecuteResponse:
+def execute_sql(sql: str, question: str = "") -> ExecuteResponse:
+    """Runs the query and notes in the history whether it worked."""
     engine = manager.get_engine()
+    tables = schema_service.list_tables(engine)
+    entry = {
+        "database_name": engine.url.database or "",
+        "question": question.strip(),
+        "sql": sql,
+        "tables": ",".join(history_service.tables_in(sql, tables)),
+    }
+    try:
+        response = _run(engine, sql, tables)
+    except (DatabaseError, SQLValidationError) as error:
+        history_service.record(**entry, status="error", error=error.message)
+        raise
+    history_service.record(
+        **entry,
+        status="success",
+        row_count=response.row_count,
+        execution_ms=response.execution_ms,
+    )
+    return response
+
+
+def _run(engine: Engine, sql: str, tables: list[str]) -> ExecuteResponse:
     # Always validate here, even if the SQL came from our own AI.
-    safe_sql = validate_sql(sql, schema_service.list_tables(engine))
+    safe_sql = validate_sql(sql, tables)
 
     limit = settings.max_rows
     # One extra row tells us whether the result was cut off.

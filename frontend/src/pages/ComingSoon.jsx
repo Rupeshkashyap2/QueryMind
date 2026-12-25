@@ -5,10 +5,10 @@ import { card, muted } from '../components/ui/styles'
 export default function ComingSoon({ title }) {
   return (
     <>
-      <PageHeader title={title}>This part of QueryMind is not built yet.</PageHeader>
+      <PageHeader title={title}>Check the address or use the menu.</PageHeader>
       <div className={`${card} flex flex-col items-center gap-2 py-16 text-center`}>
         <Hammer className="text-indigo-500" />
-        <p className={`text-sm ${muted}`}>Coming in a later phase. No sample data is shown until it is real.</p>
+        <p className={`text-sm ${muted}`}>There is nothing here.</p>
       </div>
     </>
   )

@@ -16,6 +16,8 @@ export default function Chart({ type, data, name }) {
   const colors = dark ? DARK : LIGHT
   const axis = { stroke: dark ? '#64748b' : '#94a3b8', tick: { fontSize: 12, fill: dark ? '#94a3b8' : '#64748b' }, tickLine: false }
   const grid = dark ? '#1e293b' : '#e2e8f0'
+  // Counts such as "3 orders" should not get ticks like 0.75.
+  const decimals = !data.every((d) => Number.isInteger(d.value))
   const tooltip = (
     <Tooltip
       formatter={(value) => [formatNumber(value), name]}
@@ -49,8 +51,8 @@ export default function Chart({ type, data, name }) {
     chart = (
       <BarChart data={data} layout={sideways ? 'vertical' : 'horizontal'} margin={{ left: 8, right: 16 }}>
         <CartesianGrid stroke={grid} vertical={sideways} horizontal={!sideways} />
-        {sideways ? <XAxis type="number" tickFormatter={short.format} {...axis} /> : <XAxis dataKey="label" {...axis} />}
-        {sideways ? <YAxis type="category" dataKey="label" width={180} interval={0} tickFormatter={clip} {...axis} /> : <YAxis tickFormatter={short.format} {...axis} />}
+        {sideways ? <XAxis type="number" allowDecimals={decimals} tickFormatter={short.format} {...axis} /> : <XAxis dataKey="label" {...axis} />}
+        {sideways ? <YAxis type="category" dataKey="label" width={180} interval={0} tickFormatter={clip} {...axis} /> : <YAxis allowDecimals={decimals} tickFormatter={short.format} {...axis} />}
         {tooltip}
         <Bar dataKey="value" fill={colors[0]} radius={sideways ? [0, 4, 4, 0] : [4, 4, 0, 0]} maxBarSize={48} />
       </BarChart>
@@ -61,7 +63,7 @@ export default function Chart({ type, data, name }) {
       <Wrapper data={data} margin={{ left: 8, right: 16, top: 8 }}>
         <CartesianGrid stroke={grid} vertical={false} />
         <XAxis dataKey="label" minTickGap={16} {...axis} />
-        <YAxis tickFormatter={short.format} {...axis} />
+        <YAxis allowDecimals={decimals} tickFormatter={short.format} {...axis} />
         {tooltip}
         {type === 'area'
           ? <Area dataKey="value" stroke={colors[0]} strokeWidth={2} fill={colors[0]} fillOpacity={0.18} />

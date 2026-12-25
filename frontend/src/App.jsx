@@ -1,9 +1,11 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { ConnectionProvider } from './context/ConnectionContext'
 import AppLayout from './layouts/AppLayout'
+import Analytics from './pages/Analytics'
 import ComingSoon from './pages/ComingSoon'
 import Connections from './pages/Connections'
 import Dashboard from './pages/Dashboard'
+import History from './pages/History'
 import SchemaDiagram from './pages/SchemaDiagram'
 import Settings from './pages/Settings'
 import Workspace from './pages/Workspace'
@@ -18,8 +20,8 @@ export default function App() {
             <Route path="connections" element={<Connections />} />
             <Route path="schema" element={<SchemaDiagram />} />
             <Route path="workspace" element={<Workspace />} />
-            <Route path="history" element={<ComingSoon title="Query History" />} />
-            <Route path="analytics" element={<ComingSoon title="Analytics" />} />
+            <Route path="history" element={<History />} />
+            <Route path="analytics" element={<Analytics />} />
             <Route path="settings" element={<Settings />} />
             <Route path="*" element={<ComingSoon title="Page not found" />} />
           </Route>

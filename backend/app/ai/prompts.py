@@ -1,6 +1,7 @@
 from datetime import date
 
 from app.schemas.database import Table
+from app.schemas.query import PreviousQuery
 
 SYSTEM_PROMPT = """You turn questions into PostgreSQL queries.
 
@@ -34,9 +35,15 @@ def format_schema(tables: list[Table]) -> str:
     return "\n".join(lines)
 
 
-def build_user_prompt(question: str, tables: list[Table]) -> str:
-    return (
-        f"Today's date: {date.today().isoformat()}\n\n"
-        f"Schema:\n{format_schema(tables)}\n\n"
-        f"Question: {question}"
-    )
+def build_user_prompt(
+    question: str, tables: list[Table], previous: PreviousQuery | None = None
+) -> str:
+    prompt = f"Today's date: {date.today().isoformat()}\n\nSchema:\n{format_schema(tables)}\n\n"
+    if previous:
+        prompt += (
+            "This is a follow-up. Change the previous query as the question asks and keep "
+            "the rest. If the question is unrelated, ignore the previous query.\n"
+            f"Previous question: {previous.question}\n"
+            f"Previous SQL: {previous.sql}\n\n"
+        )
+    return prompt + f"Question: {question}"

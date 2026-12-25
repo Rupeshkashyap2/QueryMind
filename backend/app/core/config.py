@@ -14,6 +14,9 @@ class Settings(BaseSettings):
     allowed_db_hosts: str = "localhost,127.0.0.1"
     target_database_url: SecretStr | None = None
 
+    # Where QueryMind keeps query history. Empty means a SQLite file in backend/data.
+    app_database_url: SecretStr | None = None
+
     max_rows: int = 500
     query_timeout_ms: int = 5000
 

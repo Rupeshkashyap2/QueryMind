@@ -53,3 +53,12 @@ def test_timeout(monkeypatch):
     monkeypatch.setattr(settings, "query_timeout_ms", 1)
     sql = "SELECT COUNT(*) FROM order_items a, order_items b, order_items c"
     assert run(sql).status_code == 408
+
+
+@needs_database
+def test_runs_are_saved_to_history():
+    client.post("/api/query/execute", json={"sql": "SELECT * FROM sales", "question": "all sales"})
+    run("DELETE FROM customers")
+    newest, older = client.get("/api/query/history").json()["items"]
+    assert (newest["status"], newest["tables"]) == ("error", ["customers"])
+    assert (older["status"], older["question"], older["tables"]) == ("success", "all sales", ["sales"])
