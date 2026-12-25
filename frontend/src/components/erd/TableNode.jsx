@@ -24,7 +24,7 @@ export default function TableNode({ data }) {
   return (
     <div
       style={{ width: NODE_WIDTH }}
-      className="rounded-xl border border-slate-300 bg-white text-slate-900 shadow-md dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+      className="rounded-xl border border-zinc-300 bg-white text-zinc-900 shadow-md dark:border-zinc-700 dark:bg-panel dark:text-zinc-100"
     >
       <div className={`flex h-10 items-center justify-between rounded-t-xl px-3 font-semibold text-white ${header}`}>
         {data.name}
@@ -34,7 +34,7 @@ export default function TableNode({ data }) {
       {data.columns.map((column) => (
         <div
           key={column.name}
-          className="relative flex h-[30px] items-center gap-2 border-t border-slate-100 px-3 text-xs dark:border-slate-800"
+          className="relative flex h-[30px] items-center gap-2 border-t border-zinc-100 px-3 text-xs dark:border-zinc-800"
         >
           <Handle type="target" position={Position.Left} id={`in-${column.name}`} isConnectable={false} className="!opacity-0" />
           <span className="flex w-8 gap-0.5">
@@ -42,7 +42,7 @@ export default function TableNode({ data }) {
             {column.references && <LinkIcon />}
           </span>
           <span className={`truncate ${column.primary_key ? 'font-semibold' : ''}`}>{column.name}</span>
-          <span className="ml-auto truncate font-mono text-[10px] text-slate-400">{column.type}</span>
+          <span className="ml-auto truncate font-mono text-[10px] text-zinc-400">{column.type}</span>
           <Handle type="source" position={Position.Right} id={`out-${column.name}`} isConnectable={false} className="!opacity-0" />
         </div>
       ))}

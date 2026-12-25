@@ -5,6 +5,7 @@ import ComingSoon from './pages/ComingSoon'
 import Connections from './pages/Connections'
 import Dashboard from './pages/Dashboard'
 import SchemaDiagram from './pages/SchemaDiagram'
+import Settings from './pages/Settings'
 import Workspace from './pages/Workspace'
 
 export default function App() {
@@ -19,7 +20,7 @@ export default function App() {
             <Route path="workspace" element={<Workspace />} />
             <Route path="history" element={<ComingSoon title="Query History" />} />
             <Route path="analytics" element={<ComingSoon title="Analytics" />} />
-            <Route path="settings" element={<ComingSoon title="Settings" />} />
+            <Route path="settings" element={<Settings />} />
             <Route path="*" element={<ComingSoon title="Page not found" />} />
           </Route>
         </Routes>

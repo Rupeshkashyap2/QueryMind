@@ -1,9 +1,10 @@
 import { CheckCircle2, Eye, EyeOff, Loader2, ShieldCheck, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import PageHeader from '../components/ui/PageHeader'
-import { card, field, muted, primary } from '../components/ui/styles'
+import { card, field, muted, primary, secondary } from '../components/ui/styles'
 import { useConnection } from '../context/ConnectionContext'
 import { connectDatabase, errorMessage } from '../services/api'
+import { parseConnectionUri } from '../utils/connectionUri'
 
 const FIELDS = [
   ['host', 'Host', 'text', 'col-span-2'],
@@ -21,6 +22,18 @@ export default function Connections() {
   const [show, setShow] = useState(false)
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState(null)
+
+  const [uri, setUri] = useState('')
+
+  function fillFromUri() {
+    try {
+      setForm(parseConnectionUri(uri))
+      setUri('') // it contains a password
+      setResult(null)
+    } catch {
+      setResult({ ok: false, text: 'Use the form postgresql://user:password@host:5432/database' })
+    }
+  }
 
   const change = (event) => setForm({ ...form, [event.target.name]: event.target.value })
 
@@ -44,7 +57,7 @@ export default function Connections() {
     <>
       <PageHeader title="Database Connections">Connect a PostgreSQL database.</PageHeader>
 
-      <div className="grid gap-4 lg:grid-cols-[28rem_1fr] lg:items-start">
+      <div className="grid gap-4 lg:grid-cols-[2fr_1fr] lg:items-start">
         <form onSubmit={submit} className={`${card} grid grid-cols-3 gap-4`}>
           {FIELDS.map(([name, label, type, span]) => (
             <div key={name} className={span}>
@@ -61,7 +74,7 @@ export default function Connections() {
                   className={field}
                 />
                 {name === 'password' && (
-                  <button type="button" onClick={() => setShow(!show)} className="absolute top-2.5 right-3 text-slate-400" aria-label={show ? 'Hide characters' : 'Show characters'}>
+                  <button type="button" onClick={() => setShow(!show)} className="absolute top-2.5 right-3 text-zinc-400" aria-label={show ? 'Hide characters' : 'Show characters'}>
                     {show ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 )}
@@ -82,6 +95,13 @@ export default function Connections() {
           )}
         </form>
 
+        <div className="space-y-4">
+        <div className={card}>
+          <label htmlFor="uri" className="text-sm font-medium">Or paste a connection URI</label>
+          <textarea id="uri" rows={3} value={uri} onChange={(e) => setUri(e.target.value)} placeholder="postgresql://user:password@localhost:5432/shop_demo" autoComplete="off" spellCheck={false} className={`${field} mt-2 font-mono text-xs`} />
+          <button type="button" onClick={fillFromUri} disabled={!uri.trim()} className={`${secondary} mt-2 w-full justify-center`}>Fill the form</button>
+        </div>
+
         <div className={card}>
           <h2 className="flex items-center gap-2 font-semibold">
             <ShieldCheck size={18} className="text-emerald-500" /> Keeping your data safe
@@ -92,6 +112,7 @@ export default function Connections() {
             <li>Only SELECT queries can run.</li>
             <li>Your password is not saved in the browser.</li>
           </ul>
+        </div>
         </div>
       </div>
     </>

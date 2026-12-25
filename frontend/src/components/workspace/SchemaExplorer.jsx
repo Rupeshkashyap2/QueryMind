@@ -24,12 +24,12 @@ export default function SchemaExplorer({ onPick }) {
       <h2 className="font-semibold">Schema</h2>
       <p className={`mb-3 text-xs ${muted}`}>Click a column to add it to your question.</p>
       <div className="relative mb-2">
-        <Search size={15} className="absolute top-2.5 left-3 text-slate-400" />
+        <Search size={15} className="absolute top-2.5 left-3 text-zinc-400" />
         <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search" aria-label="Search schema" className={`${field} pl-9`} />
       </div>
 
       {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
-      {!error && !tables && <div className="h-24 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />}
+      {!error && !tables && <div className="h-24 animate-pulse rounded-xl bg-zinc-100 dark:bg-zinc-800" />}
 
       {shown?.map((table) => (
         <details key={table.name} className="group py-1">
@@ -41,11 +41,11 @@ export default function SchemaExplorer({ onPick }) {
           <ul className="mt-1 ml-4">
             {table.columns.map((column) => (
               <li key={column.name}>
-                <button type="button" onClick={() => onPick(column.name)} className="flex w-full items-center gap-1.5 rounded px-1 py-0.5 text-left text-xs hover:bg-indigo-50 dark:hover:bg-slate-800">
+                <button type="button" onClick={() => onPick(column.name)} className="flex w-full items-center gap-1.5 rounded px-1 py-0.5 text-left text-xs hover:bg-indigo-50 dark:hover:bg-zinc-800">
                   {column.primary_key && <KeyRound size={11} className="text-amber-500" />}
                   {column.references && <Link2 size={11} className="text-sky-500" />}
                   <span>{column.name}</span>
-                  <span className="ml-auto truncate font-mono text-slate-400">{column.type}</span>
+                  <span className="ml-auto truncate font-mono text-zinc-400">{column.type}</span>
                 </button>
               </li>
             ))}

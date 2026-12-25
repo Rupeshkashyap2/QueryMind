@@ -1,10 +1,10 @@
-import { Check, Copy, Loader2, Play, Sparkles, TriangleAlert } from 'lucide-react'
+import { Check, Code2, Copy, Loader2, Play, Sparkles, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import Results from '../components/results/Results'
-import PageHeader from '../components/ui/PageHeader'
-import { card, field, muted, primary, secondary } from '../components/ui/styles'
+import { card, chip, field, muted, primary, secondary } from '../components/ui/styles'
 import SchemaExplorer from '../components/workspace/SchemaExplorer'
+import SqlEditor from '../components/workspace/SqlEditor'
 import { errorMessage, executeSql, generateSql } from '../services/api'
 
 const EXAMPLES = [
@@ -17,7 +17,7 @@ function Steps({ current }) {
   return (
     <ol className="mb-4 flex flex-wrap gap-2 text-sm">
       {['Ask', 'Review SQL', 'Results'].map((label, i) => (
-        <li key={label} aria-current={i === current ? 'step' : undefined} className={`flex items-center gap-2 rounded-full px-3 py-1 ${i <= current ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300' : `bg-slate-100 dark:bg-slate-900 ${muted}`}`}>
+        <li key={label} aria-current={i === current ? 'step' : undefined} className={`flex items-center gap-2 rounded-full px-3 py-1 ${i <= current ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300' : `bg-zinc-100 dark:bg-panel ${muted}`}`}>
           <span className="font-semibold">{i + 1}</span> {label}
         </li>
       ))}
@@ -86,10 +86,9 @@ export default function Workspace() {
 
   return (
     <>
-      <PageHeader title="Query Workspace">Ask a question, check the SQL, then run it.</PageHeader>
       <Steps current={result ? 2 : sql ? 1 : 0} />
 
-      <div className="grid gap-4 lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start">
+      <div className="grid gap-4 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
         <SchemaExplorer onPick={(name) => setQuestion((q) => `${q}${q && !q.endsWith(' ') ? ' ' : ''}${name}`)} />
 
         <div className="space-y-4">
@@ -102,7 +101,7 @@ export default function Workspace() {
                 {busy === 'generate' ? 'Generating...' : 'Generate SQL'}
               </button>
               {EXAMPLES.map((example) => (
-                <button key={example} type="button" onClick={() => setQuestion(example)} className="rounded-full border border-slate-300 px-3 py-1 text-xs hover:border-indigo-400 dark:border-slate-700">
+                <button key={example} type="button" onClick={() => setQuestion(example)} className={chip}>
                   {example}
                 </button>
               ))}
@@ -115,18 +114,24 @@ export default function Workspace() {
             </p>
           )}
 
-          <section className={card}>
-            <div className="flex items-center justify-between gap-2">
-              <label htmlFor="sql" className="font-semibold">SQL (review before running)</label>
-              <button type="button" onClick={copy} disabled={!sql} className={`${secondary} disabled:opacity-40`}>
-                {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'Copied' : 'Copy'}
-              </button>
+          <section className="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-panel">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 px-4 py-2 dark:border-zinc-800">
+              <label htmlFor="sql" className="flex items-center gap-2 text-sm font-medium">
+                <Code2 size={16} className="text-indigo-400" /> SQL
+                <span className={`text-xs font-normal ${muted}`}>review before running</span>
+              </label>
+              <div className="flex gap-2">
+                <button type="button" onClick={copy} disabled={!sql} className={secondary}>
+                  {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'Copied' : 'Copy'}
+                </button>
+                <button type="button" onClick={execute} disabled={!canExecute} className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-500 disabled:opacity-40">
+                  {busy === 'execute' ? <Loader2 size={14} className="animate-spin" /> : <Play size={14} />}
+                  {busy === 'execute' ? 'Running...' : 'Run query'}
+                </button>
+              </div>
             </div>
-            {explanation && <p className={`mt-1 text-sm ${muted}`}>{explanation}</p>}
-            <textarea
-              id="sql"
-              rows={5}
-              spellCheck={false}
+            {explanation && <p className={`px-4 py-2 text-sm ${muted}`}>{explanation}</p>}
+            <SqlEditor
               value={sql}
               onChange={(e) => {
                 setSql(e.target.value)
@@ -134,15 +139,10 @@ export default function Workspace() {
               }}
               onKeyDown={onCtrlEnter(execute, canExecute)}
               placeholder={busy === 'generate' ? 'Writing your query...' : 'Generated SQL appears here. You can edit it.'}
-              className="mt-2 w-full rounded-xl bg-slate-900 p-4 font-mono text-sm text-emerald-300 outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-black/40"
             />
-            <button type="button" onClick={execute} disabled={!canExecute} className={`mt-2 ${primary}`}>
-              {busy === 'execute' ? <Loader2 size={16} className="animate-spin" /> : <Play size={16} />}
-              {busy === 'execute' ? 'Running...' : 'Execute query'}
-            </button>
           </section>
 
-          {busy === 'execute' && <div className="h-40 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-900" />}
+          {busy === 'execute' && <div className="h-40 animate-pulse rounded-2xl bg-zinc-200 dark:bg-panel" />}
           {result && <Results result={result} />}
         </div>
       </div>

@@ -1,7 +1,14 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 @import "tailwindcss";
 
 /* Dark mode follows the "dark" class on <html>. */
 @custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-panel: #111114;
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
 
 :root { color-scheme: light; }
 :root.dark { color-scheme: dark; }

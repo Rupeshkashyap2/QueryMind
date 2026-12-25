@@ -14,10 +14,7 @@ export default function SchemaDiagram() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">ER Diagram</h1>
-      <p className="mt-1 mb-4 text-sm text-slate-500 dark:text-slate-400">
-        Gold key: primary key. Blue link: foreign key. Arrows point to the table holding the foreign key.
-      </p>
+      <h1 className="sr-only">ER Diagram</h1>
 
       {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
       {!error && !tables && <p className="text-sm">Loading schema...</p>}

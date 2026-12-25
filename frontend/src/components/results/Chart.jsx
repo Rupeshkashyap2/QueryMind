@@ -20,7 +20,7 @@ export default function Chart({ type, data, name }) {
     <Tooltip
       formatter={(value) => [formatNumber(value), name]}
       cursor={{ fill: dark ? '#1e293b' : '#f1f5f9' }}
-      contentStyle={{ background: dark ? '#0f172a' : '#ffffff', border: `1px solid ${grid}`, borderRadius: 12 }}
+      contentStyle={{ background: dark ? '#111114' : '#ffffff', border: `1px solid ${grid}`, borderRadius: 12 }}
       itemStyle={{ color: dark ? '#e2e8f0' : '#0f172a' }}
       labelStyle={{ color: dark ? '#e2e8f0' : '#0f172a' }}
     />
@@ -35,13 +35,13 @@ export default function Chart({ type, data, name }) {
     const total = data.reduce((sum, d) => sum + d.value, 0)
     chart = (
       <PieChart>
-        <Pie data={data} isAnimationActive={false} dataKey="value" nameKey="label" innerRadius="55%" outerRadius="85%" stroke={dark ? '#0f172a' : '#ffffff'} strokeWidth={2}>
+        <Pie data={data} isAnimationActive={false} dataKey="value" nameKey="label" innerRadius="55%" outerRadius="85%" stroke={dark ? '#111114' : '#ffffff'} strokeWidth={2}>
           {data.map((d, i) => <Cell key={d.label} fill={colors[i]} />)}
         </Pie>
         <Tooltip formatter={(value, label) => [formatNumber(value), label]} />
         <Legend formatter={(label) => {
           const item = data.find((d) => d.label === label)
-          return <span className="text-slate-700 dark:text-slate-300">{label}: {((item.value / total) * 100).toFixed(1)}%</span>
+          return <span className="text-zinc-700 dark:text-zinc-300">{label}: {((item.value / total) * 100).toFixed(1)}%</span>
         }} />
       </PieChart>
     )
