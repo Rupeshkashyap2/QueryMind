@@ -6,6 +6,7 @@ const api = axios.create({
 })
 
 export const getTables = () => api.get('/database/tables')
+export const getSchema = () => api.get('/database/schema')
 export const connectDatabase = (details) => api.post('/database/connect', details)
 
 // Turns any API error into one readable sentence.

@@ -4,6 +4,7 @@ import AppLayout from './layouts/AppLayout'
 import ComingSoon from './pages/ComingSoon'
 import Connections from './pages/Connections'
 import Dashboard from './pages/Dashboard'
+import SchemaDiagram from './pages/SchemaDiagram'
 
 export default function App() {
   return (
@@ -13,6 +14,7 @@ export default function App() {
           <Route element={<AppLayout />}>
             <Route index element={<Dashboard />} />
             <Route path="connections" element={<Connections />} />
+            <Route path="schema" element={<SchemaDiagram />} />
             <Route path="workspace" element={<ComingSoon title="Query Workspace" />} />
             <Route path="history" element={<ComingSoon title="Query History" />} />
             <Route path="analytics" element={<ComingSoon title="Analytics" />} />

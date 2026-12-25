@@ -5,6 +5,7 @@ import ThemeToggle from '../components/ThemeToggle'
 const LINKS = [
   ['/', 'Dashboard'],
   ['/connections', 'Database Connections'],
+  ['/schema', 'ER Diagram'],
   ['/workspace', 'Query Workspace'],
   ['/history', 'Query History'],
   ['/analytics', 'Analytics'],
@@ -37,7 +38,7 @@ export default function AppLayout() {
           <StatusBadge />
           <ThemeToggle />
         </header>
-        <main className="mx-auto max-w-5xl p-6">
+        <main className="mx-auto max-w-7xl p-6">
           <Outlet />
         </main>
       </div>
