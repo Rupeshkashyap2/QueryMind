@@ -1,5 +1,6 @@
 import { Loader2, Sparkles } from 'lucide-react'
 import { useState } from 'react'
+import Showcase from '../components/showcase/Showcase'
 import { card, field, muted, primary } from '../components/ui/styles'
 import { errorMessage, login, setToken } from '../services/api'
 
@@ -24,8 +25,17 @@ export default function Login({ onSignedIn }) {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-zinc-50 p-4 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
-      <form onSubmit={submit} className={`${card} w-full max-w-sm space-y-4`}>
+    <main className="grid min-h-screen overflow-hidden bg-zinc-50 text-zinc-900 lg:grid-cols-[1.3fr_1fr] dark:bg-zinc-950 dark:text-zinc-100">
+      {/* The form comes first on a phone, the showcase first on a wide screen. */}
+      <section className="order-2 flex flex-col items-center justify-center gap-10 bg-gradient-to-br from-indigo-500/15 via-transparent to-violet-500/10 px-8 py-12 lg:order-1">
+        <div className="max-w-lg text-center">
+          <h2 className="text-3xl font-semibold tracking-tight">Talk to your database</h2>
+          <p className={`mt-2 text-sm ${muted}`}>Ask a question, review the SQL, and see the answer as a chart.</p>
+        </div>
+        <Showcase />
+      </section>
+      <div className="order-1 flex items-center justify-center p-6 lg:order-2">
+      <form onSubmit={submit} className={`${card} enter w-full max-w-sm space-y-4`}>
         <div>
           <h1 className="flex items-center gap-2 text-xl font-semibold">
             <Sparkles size={20} className="text-indigo-500" /> QueryMind
@@ -45,6 +55,7 @@ export default function Login({ onSignedIn }) {
           {busy && <Loader2 size={16} className="animate-spin" />} Sign in
         </button>
       </form>
+      </div>
     </main>
   )
 }

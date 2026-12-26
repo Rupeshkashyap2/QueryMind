@@ -1,6 +1,7 @@
 import { ArrowRight, ArrowUpRight, Columns3, Eye, Link2, ShieldCheck, Sparkles, Table2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import FeatureCards from '../components/showcase/FeatureCards'
 import { card, chip, field, muted, primary } from '../components/ui/styles'
 import { useConnection } from '../context/ConnectionContext'
 import { getSchema } from '../services/api'
@@ -68,6 +69,11 @@ export default function Dashboard() {
             {DEMO_QUESTIONS.map((q) => <Link key={q} to={toWorkspace(q)} className={chip}>{q}</Link>)}
           </div>
         )}
+      </div>
+
+      <div>
+        <h2 className="mb-3 text-sm font-semibold">What you can do</h2>
+        <FeatureCards />
       </div>
 
       {status === 'disconnected' && (

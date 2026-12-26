@@ -12,3 +12,43 @@
 
 :root { color-scheme: light; }
 :root.dark { color-scheme: dark; }
+
+/* 3D showcase */
+.scene { perspective: 1100px; }
+.stage { transform-style: preserve-3d; animation: sway 12s ease-in-out infinite; }
+.layer-front { transform: translateZ(50px); }
+.float { animation: float 5s ease-in-out infinite; }
+.enter { animation: enter 0.5s ease-out both; }
+.grow { animation: grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-origin: bottom; }
+.draw { stroke-dasharray: 120; animation: draw 1.2s ease-out both; }
+.floor {
+  background-image: linear-gradient(rgb(99 102 241 / 0.25) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(99 102 241 / 0.25) 1px, transparent 1px);
+  background-size: 36px 36px;
+  transform: perspective(420px) rotateX(62deg);
+  transform-origin: bottom;
+  mask-image: linear-gradient(to top, black, transparent);
+  animation: scroll-floor 4s linear infinite;
+}
+.tilt {
+  transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 0.15s ease-out, border-color 0.2s, box-shadow 0.2s;
+}
+.tilt > * { transform: translateZ(22px); }
+
+@keyframes sway {
+  0%, 100% { transform: rotateX(6deg) rotateY(-10deg); }
+  50% { transform: rotateX(3deg) rotateY(8deg); }
+}
+@keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+@keyframes enter { from { opacity: 0; translate: 0 12px; } }
+@keyframes grow { from { scale: 1 0; } }
+@keyframes draw { from { stroke-dashoffset: 120; } }
+@keyframes scroll-floor { to { background-position: 0 36px; } }
+
+/* For people who turn animation off in their system settings */
+@media (prefers-reduced-motion: reduce) {
+  .stage, .float, .enter, .grow, .draw, .floor { animation: none; }
+  .tilt { transform: none; transition: none; }
+}
