@@ -2,6 +2,7 @@ import pytest
 
 from app.core.config import settings
 from app.database import history
+from app.security import rate_limit
 
 
 @pytest.fixture(autouse=True)
@@ -13,3 +14,16 @@ def temporary_history(monkeypatch, tmp_path):
     yield
     if history._engine:
         history._engine.dispose()  # Windows cannot delete an open file
+
+
+@pytest.fixture(autouse=True)
+def open_app(monkeypatch):
+    """Tests start without a login, whatever your .env says."""
+    monkeypatch.setattr(settings, "auth_password_hash", None)
+    monkeypatch.setattr(settings, "allow_custom_connections", True)
+    for limiter in (
+        rate_limit.login_limiter,
+        rate_limit.ai_minute_limiter,
+        rate_limit.ai_day_limiter,
+    ):
+        limiter.clear()

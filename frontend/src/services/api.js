@@ -1,9 +1,35 @@
 import axios from 'axios'
 
 const api = axios.create({
-  baseURL: 'http://localhost:8000/api',
+  // Set VITE_API_URL when the backend is somewhere other than your computer.
+  baseURL: import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api',
   timeout: 15000,
 })
+
+// The login token lasts until the browser tab is closed.
+const TOKEN = 'querymind-token'
+export const getToken = () => sessionStorage.getItem(TOKEN)
+export const setToken = (token) => sessionStorage.setItem(TOKEN, token)
+export const clearToken = () => sessionStorage.removeItem(TOKEN)
+export const SIGNED_OUT = 'querymind-signed-out'
+
+api.interceptors.request.use((config) => {
+  const token = getToken()
+  if (token) config.headers.Authorization = `Bearer ${token}`
+  return config
+})
+
+api.interceptors.response.use(undefined, (error) => {
+  // An expired token sends you back to the sign-in page.
+  if (error.response?.status === 401 && !error.config.url.startsWith('/auth/')) {
+    clearToken()
+    window.dispatchEvent(new Event(SIGNED_OUT))
+  }
+  return Promise.reject(error)
+})
+
+export const getAuthStatus = () => api.get('/auth/status')
+export const login = (username, password) => api.post('/auth/login', { username, password })
 
 export const getTables = () => api.get('/database/tables')
 export const getSchema = () => api.get('/database/schema')

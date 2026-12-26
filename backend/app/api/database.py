@@ -1,7 +1,8 @@
 from fastapi import APIRouter
 from sqlalchemy.engine import URL
 
-from app.database.manager import manager
+from app.core.config import settings
+from app.database.manager import DatabaseError, manager
 from app.schemas.database import (
     ConnectionRequest,
     ConnectionResponse,
@@ -16,6 +17,8 @@ router = APIRouter(prefix="/api/database", tags=["database"])
 # Plain "def": FastAPI runs these in a thread, so database calls don't block.
 @router.post("/connect", response_model=ConnectionResponse)
 def connect(request: ConnectionRequest):
+    if not settings.allow_custom_connections:
+        raise DatabaseError("This site only uses its demo database.", 403)
     url = URL.create(
         "postgresql+psycopg",
         username=request.username,

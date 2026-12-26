@@ -1,16 +1,25 @@
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.ai.provider import LLMError
-from app.api import database, health, history, query
+from app.api import auth, database, health, history, query
 from app.core.config import settings
 from app.database.manager import DatabaseError
+from app.security.auth import check_settings, require_login
 from app.security.sql_validator import SQLValidationError
 
-app = FastAPI(title=settings.app_name)
+check_settings()
+
+production = settings.app_env == "production"
+app = FastAPI(
+    title=settings.app_name,
+    docs_url=None if production else "/docs",
+    redoc_url=None,
+    openapi_url=None if production else "/openapi.json",
+)
 
 app.add_middleware(
     CORSMiddleware,
@@ -48,6 +57,7 @@ def validation_error(request: Request, exc: RequestValidationError):
 
 
 app.include_router(health.router)
-app.include_router(database.router)
-app.include_router(query.router)
-app.include_router(history.router)
+app.include_router(auth.router)
+# Everything that touches data needs a signed-in user.
+for router in (database.router, query.router, history.router):
+    app.include_router(router, dependencies=[Depends(require_login)])

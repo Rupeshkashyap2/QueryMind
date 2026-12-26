@@ -1,10 +1,11 @@
 import {
-  BarChart3, ChevronRight, Database, History, LayoutDashboard, Network,
+  BarChart3, ChevronRight, Database, History, LayoutDashboard, LogOut, Network,
   Settings, ShieldCheck, Sparkles, Terminal,
 } from 'lucide-react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import StatusBadge from '../components/StatusBadge'
 import ThemeToggle from '../components/ThemeToggle'
+import { useAuth } from '../components/AuthGate'
 import { useConnection } from '../context/ConnectionContext'
 
 const GROUPS = [
@@ -31,6 +32,7 @@ const linkStyle = ({ isActive }) =>
 export default function AppLayout() {
   const { pathname } = useLocation()
   const { status, tables } = useConnection()
+  const { signOut } = useAuth()
   const title = GROUPS.flatMap(([, links]) => links).find(([to]) => to === pathname)?.[1] ?? 'Page not found'
 
   return (
@@ -79,6 +81,11 @@ export default function AppLayout() {
           <div className="flex items-center gap-3">
             <StatusBadge />
             <ThemeToggle />
+            {signOut && (
+              <button type="button" onClick={signOut} aria-label="Sign out" title="Sign out" className="rounded-lg border border-zinc-200 p-2 text-zinc-500 hover:text-zinc-900 dark:border-zinc-800 dark:hover:text-zinc-100">
+                <LogOut size={16} />
+              </button>
+            )}
           </div>
         </header>
         <main className="mx-auto max-w-7xl p-4 sm:p-6">
