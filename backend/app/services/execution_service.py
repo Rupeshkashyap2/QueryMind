@@ -35,7 +35,7 @@ def execute_sql(sql: str, question: str = "") -> ExecuteResponse:
         "tables": ",".join(history_service.tables_in(sql, tables)),
     }
     try:
-        response = _run(engine, sql, tables)
+        response = run_checked(engine, sql, tables)
     except (DatabaseError, SQLValidationError) as error:
         history_service.record(**entry, status="error", error=error.message)
         raise
@@ -48,7 +48,7 @@ def execute_sql(sql: str, question: str = "") -> ExecuteResponse:
     return response
 
 
-def _run(engine: Engine, sql: str, tables: list[str]) -> ExecuteResponse:
+def run_checked(engine: Engine, sql: str, tables: list[str]) -> ExecuteResponse:
     # Always validate here, even if the SQL came from our own AI.
     safe_sql = validate_sql(sql, tables)
 

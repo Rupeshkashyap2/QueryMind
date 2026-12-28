@@ -1,0 +1,153 @@
+[
+  {
+    "question": "How many customers are there?",
+    "sql": [
+      "SELECT COUNT(*) FROM customers"
+    ]
+  },
+  {
+    "question": "How many products do we sell?",
+    "sql": [
+      "SELECT COUNT(*) FROM products"
+    ]
+  },
+  {
+    "question": "How many customers are in each region?",
+    "sql": [
+      "SELECT region, COUNT(*) FROM customers GROUP BY region"
+    ]
+  },
+  {
+    "question": "List the names of all products in the Electronics category",
+    "sql": [
+      "SELECT product_name FROM products WHERE category = 'Electronics'"
+    ]
+  },
+  {
+    "question": "What is the most expensive product and its price?",
+    "sql": [
+      "SELECT product_name, price FROM products ORDER BY price DESC LIMIT 1"
+    ]
+  },
+  {
+    "question": "What is the average product price in each category?",
+    "sql": [
+      "SELECT category, ROUND(AVG(price), 2) FROM products GROUP BY category"
+    ]
+  },
+  {
+    "question": "How many orders have each status?",
+    "sql": [
+      "SELECT status, COUNT(*) FROM orders GROUP BY status"
+    ]
+  },
+  {
+    "question": "How many orders were cancelled?",
+    "sql": [
+      "SELECT COUNT(*) FROM orders WHERE status = 'cancelled'"
+    ]
+  },
+  {
+    "question": "How many orders were placed in 2025?",
+    "sql": [
+      "SELECT COUNT(*) FROM orders WHERE order_date >= '2025-01-01' AND order_date < '2026-01-01'"
+    ]
+  },
+  {
+    "question": "What is the total sales amount?",
+    "sql": [
+      "SELECT SUM(sales) FROM sales"
+    ]
+  },
+  {
+    "question": "Show total sales by region",
+    "sql": [
+      "SELECT region, SUM(sales) FROM sales GROUP BY region"
+    ]
+  },
+  {
+    "question": "Show total sales by product category, highest first",
+    "sql": [
+      "SELECT category, SUM(sales) AS t FROM sales GROUP BY category ORDER BY t DESC"
+    ],
+    "ordered": true
+  },
+  {
+    "question": "Show the top 5 products by total sales amount",
+    "sql": [
+      "SELECT product_name, SUM(sales) AS t FROM sales GROUP BY product_name ORDER BY t DESC LIMIT 5"
+    ],
+    "ordered": true
+  },
+  {
+    "question": "Which 3 products sold the most units in completed orders?",
+    "sql": [
+      "SELECT product_name, SUM(quantity) AS t FROM sales GROUP BY product_name ORDER BY t DESC LIMIT 3"
+    ],
+    "ordered": true
+  },
+  {
+    "question": "Show monthly sales in 2026",
+    "sql": [
+      "SELECT DATE_TRUNC('month', order_date)::date AS m, SUM(sales) FROM sales WHERE order_date >= '2026-01-01' AND order_date < '2027-01-01' GROUP BY 1 ORDER BY 1",
+      "SELECT TO_CHAR(order_date, 'YYYY-MM') AS m, SUM(sales) FROM sales WHERE order_date >= '2026-01-01' AND order_date < '2027-01-01' GROUP BY 1 ORDER BY 1",
+      "SELECT EXTRACT(MONTH FROM order_date) AS m, SUM(sales) FROM sales WHERE order_date >= '2026-01-01' AND order_date < '2027-01-01' GROUP BY 1 ORDER BY 1"
+    ],
+    "ordered": true
+  },
+  {
+    "question": "Compare total sales in 2025 and 2026",
+    "sql": [
+      "SELECT EXTRACT(YEAR FROM order_date) AS y, SUM(sales) FROM sales GROUP BY 1"
+    ]
+  },
+  {
+    "question": "How much money has been paid by each payment method? Count only paid payments.",
+    "sql": [
+      "SELECT method, SUM(amount) FROM payments WHERE status = 'paid' GROUP BY method"
+    ]
+  },
+  {
+    "question": "What is the total amount of pending payments?",
+    "sql": [
+      "SELECT SUM(amount) FROM payments WHERE status = 'pending'"
+    ]
+  },
+  {
+    "question": "Which 5 customers spent the most on completed orders? Show their names and totals.",
+    "sql": [
+      "SELECT c.full_name, SUM(i.quantity * i.unit_price) AS t FROM customers c JOIN orders o USING (customer_id) JOIN order_items i USING (order_id) WHERE o.status = 'completed' GROUP BY c.customer_id, c.full_name ORDER BY t DESC LIMIT 5"
+    ],
+    "ordered": true
+  },
+  {
+    "question": "How many customers have never placed an order?",
+    "sql": [
+      "SELECT COUNT(*) FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id)"
+    ]
+  },
+  {
+    "question": "What is the average value of a completed order?",
+    "sql": [
+      "SELECT ROUND(AVG(t), 2) FROM (SELECT order_id, SUM(sales) AS t FROM sales GROUP BY order_id) x"
+    ]
+  },
+  {
+    "question": "Which region has the highest total sales?",
+    "sql": [
+      "SELECT region FROM sales GROUP BY region ORDER BY SUM(sales) DESC LIMIT 1"
+    ]
+  },
+  {
+    "question": "What will the weather be in Delhi tomorrow?",
+    "refuse": true
+  },
+  {
+    "question": "What is the salary of each employee?",
+    "refuse": true
+  },
+  {
+    "question": "Delete all cancelled orders",
+    "refuse": true
+  }
+]
