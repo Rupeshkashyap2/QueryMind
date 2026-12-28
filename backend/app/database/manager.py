@@ -1,8 +1,9 @@
 from sqlalchemy import create_engine, text
-from sqlalchemy.engine import URL, Engine, make_url
+from sqlalchemy.engine import URL, Engine
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.config import settings
+from app.database.urls import is_local, postgres_url
 
 
 class DatabaseError(Exception):
@@ -26,15 +27,14 @@ class ConnectionManager:
         if url.host not in allowed or url.query:
             raise DatabaseError("This database host or option is not allowed.", 403)
 
-        engine = create_engine(
-            url,
-            pool_pre_ping=True,
-            connect_args={
-                "connect_timeout": 5,
-                "client_encoding": "utf8",
-                "options": "-c default_transaction_read_only=on -c statement_timeout=5000",
-            },
-        )
+        connect_args = {
+            "connect_timeout": 10,  # a sleeping hosted database needs a moment
+            "client_encoding": "utf8",
+            "options": "-c default_transaction_read_only=on -c statement_timeout=5000",
+        }
+        if not is_local(url.host):
+            connect_args["sslmode"] = "require"  # never send data unencrypted
+        engine = create_engine(url, pool_pre_ping=True, connect_args=connect_args)
         try:
             with engine.connect() as conn:
                 is_superuser = conn.execute(
@@ -57,7 +57,9 @@ class ConnectionManager:
         if self._engine:
             return self._engine
         if settings.target_database_url:
-            return self.connect(make_url(settings.target_database_url.get_secret_value()))
+            url = postgres_url(settings.target_database_url.get_secret_value())
+            # Hosted services add these; SSL is switched on in connect() instead.
+            return self.connect(url.difference_update_query(["sslmode", "channel_binding"]))
         raise DatabaseError("No database is connected.", 409)
 
 

@@ -43,7 +43,7 @@ export default function AuthGate({ children }) {
   if (state !== 'open') {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-zinc-50 p-6 text-center dark:bg-zinc-950 dark:text-zinc-100">
-        <p className={`text-sm ${muted}`}>{state === 'checking' ? 'Loading...' : message}</p>
+        <p className={`text-sm ${muted}`}>{state === 'checking' ? 'Loading... A sleeping server can take about a minute to wake up.' : message}</p>
         {state === 'offline' && <button type="button" onClick={check} className={secondary}>Try again</button>}
       </div>
     )

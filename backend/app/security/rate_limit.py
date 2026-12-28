@@ -32,5 +32,7 @@ class RateLimiter:
 
 
 login_limiter = RateLimiter(limit=5, seconds=300)
+# For all visitors together: an attacker can fake or change an address.
+login_total_limiter = RateLimiter(limit=30, seconds=300)
 ai_minute_limiter = RateLimiter(limit=10, seconds=60)
 ai_day_limiter = RateLimiter(limit=200, seconds=86400)

@@ -28,7 +28,8 @@ api.interceptors.response.use(undefined, (error) => {
   return Promise.reject(error)
 })
 
-export const getAuthStatus = () => api.get('/auth/status')
+// A free server that has been asleep can take about a minute to answer.
+export const getAuthStatus = () => api.get('/auth/status', { timeout: 90000 })
 export const login = (username, password) => api.post('/auth/login', { username, password })
 
 export const getTables = () => api.get('/database/tables')

@@ -23,6 +23,7 @@ def open_app(monkeypatch):
     monkeypatch.setattr(settings, "allow_custom_connections", True)
     for limiter in (
         rate_limit.login_limiter,
+        rate_limit.login_total_limiter,
         rate_limit.ai_minute_limiter,
         rate_limit.ai_day_limiter,
     ):

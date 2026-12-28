@@ -15,6 +15,7 @@ from sqlalchemy import (
 from sqlalchemy.engine import Engine
 
 from app.core.config import settings
+from app.database.urls import postgres_url
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 
@@ -51,7 +52,14 @@ def get_engine() -> Engine:
     global _engine
     if _engine is None:
         url = settings.app_database_url
-        engine = create_engine(url.get_secret_value() if url else _default_url())
+        if url:
+            engine = create_engine(
+                postgres_url(url.get_secret_value()),
+                pool_pre_ping=True,  # hosted databases close idle connections
+                connect_args={"client_encoding": "utf8"},
+            )
+        else:
+            engine = create_engine(_default_url())
         metadata.create_all(engine)  # creates the table the first time
         _engine = engine
     return _engine
