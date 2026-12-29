@@ -1,111 +1,143 @@
-# Sketch2Shape AI — 2D sketch to 3D asset
+# QueryMind
 
-Draw a sketch in the browser (or upload one), optionally add a text prompt, and get a
-textured 3D mesh you can preview, rotate and download as **.obj** and **.glb**.
+Ask questions about a PostgreSQL database in plain English. QueryMind writes the SQL,
+shows it to you, runs it read-only and charts the result.
 
-## Pipeline
+**Live site:** https://query-mind-lake.vercel.app (demo login available on request)
+The free server sleeps when unused, so the first visit can take about a minute.
 
-```
-sketch (draw / upload)
-  -> preprocess (alpha->white, contrast, denoise, crop, square pad, 512px)
-  -> Stable Diffusion 1.5 + ControlNet (scribble), optional prompt
-  -> rembg background removal, centred RGBA cut-out
-  -> TripoSR image-to-3D           (CPU fallback: "inflate" silhouette volume)
-  -> clean (largest component, centre, unit scale) -> export .obj + .glb -> reload to validate
-```
+## Screenshots
 
-| File | Purpose |
+| Sign in | Dashboard |
 |---|---|
-| `app.py` | Gradio UI: canvas, upload, prompt, 3D preview, downloads |
-| `pipeline.py` | All pipeline stages + CLI |
-| `make_sample.py` | Generates example sketches in `samples/` |
-| `setup.sh` | Creates venv, installs PyTorch, clones TripoSR, installs requirements |
+| ![Sign-in page](screenshots/login.png) | ![Dashboard](screenshots/dashboard.png) |
 
-## Models and third-party components (disclosure)
-
-| Component | Source | Use |
-|---|---|---|
-| Stable Diffusion 1.5 | `stable-diffusion-v1-5/stable-diffusion-v1-5` (Hugging Face) | image generation |
-| ControlNet scribble v1.1 | `lllyasviel/control_v11p_sd15_scribble` | sketch conditioning |
-| rembg (U²-Net) | github.com/danielgatis/rembg | background removal |
-| TripoSR | `stabilityai/TripoSR`, github.com/VAST-AI-Research/TripoSR (MIT) | image-to-3D |
-| diffusers, transformers, trimesh, scikit-image, scipy, Gradio | PyPI | supporting libraries |
-
-No external paid APIs. Weights download from Hugging Face on first run (internet needed once).
-
-## Setup
-
-Requirements: Python 3.10+, git. NVIDIA GPU strongly recommended (about 8 GB VRAM for the full pipeline).
-
-```bash
-bash setup.sh                 # Linux/macOS/WSL; CUDA 12.1 PyTorch by default
-# CPU-only PyTorch instead:
-# TORCH_INDEX=https://download.pytorch.org/whl/cpu bash setup.sh
-source .venv/bin/activate
-```
-
-`torchmcubes` compiles on install and needs a C++ compiler (and the CUDA toolkit for GPU builds).
-
-## Run
-
-Web app:
-
-```bash
-python app.py                 # open http://127.0.0.1:7860
-```
-
-Draw on the canvas (or open the Upload tab), optionally type a prompt, click **Generate 3D model**.
-Rotate the preview with the mouse and download `.obj` or `.glb` below it.
-
-Command line:
-
-```bash
-python make_sample.py
-python pipeline.py --input samples/mug.png --prompt "a red ceramic coffee mug" --out outputs/mug
-```
-
-Useful options: `--backend {auto,triposr,inflate}`, `--no-generation` (skip Stable Diffusion),
-`--steps`, `--seed`. Environment: `S2S_LOW_VRAM=1` (offload models to fit about 6 GB), `HOST`, `PORT`, `S2S_SHARE=1`.
-
-## Inputs and outputs
-
-- Input: drawn canvas, or png/jpg/webp upload (dark-on-light or light-on-dark both work); prompt optional.
-- Output folder `outputs/run_<timestamp>/`: `model.obj`, `model.glb`, plus `1_preprocessed.png`,
-  `2_generated.png`, `3_cutout.png` from the CLI.
-- Colours are stored as vertex colours (OBJ as `v x y z r g b`, readable by MeshLab/Blender; GLB preserves them everywhere).
-- Validation: both files are reloaded with trimesh and checked for non-empty geometry; vertex/face counts, watertightness and extents are shown in the UI.
-
-## Backends
-
-- **triposr** (default via `auto`): real image-to-3D, best quality.
-- **inflate**: pure CPU fallback that inflates the silhouette into a smooth closed volume. Used automatically if TripoSR is unavailable. Real 3D geometry, but the hidden side is a simple guess.
-
-## Performance (fill in from your machine)
-
-Measured here (CPU only, `inflate` backend, no diffusion): about 3 s total, mug sample, 69k vertices.
-
-TripoSR and Stable Diffusion timings were **not measured** in the development environment (no GPU). Please run
-`python pipeline.py --input samples/mug.png` on your hardware and record:
-
-| Hardware | Diffusion (25 steps) | TripoSR | Total |
-|---|---|---|---|
-| _your GPU_ | _ s | _ s | _ s |
-
-## Limitations
-
-- A single view cannot define unseen surfaces; the back and underside are plausible guesses.
-- Very rough or ambiguous sketches may be misread by ControlNet; adding a prompt helps.
-- The generated image may contain extra objects; the pipeline keeps the largest connected mesh part.
-- Textures are vertex colours (no UV-mapped texture image).
-- CPU-only generation with Stable Diffusion is slow (minutes); use `--no-generation` or a GPU.
-- Not intended for manufacturing-grade 3D printing or production animation topology.
-
-## Troubleshooting
-
-| Problem | Fix |
+| Query and chart | ER diagram |
 |---|---|
-| `TripoSR not found` note in the UI | run `bash setup.sh` (clones `third_party/TripoSR`) |
-| `torchmcubes` build fails | install a C++ compiler and CUDA toolkit matching your PyTorch, or use `--backend inflate` |
-| CUDA out of memory | `S2S_LOW_VRAM=1`, lower mesh resolution, fewer steps |
-| Hugging Face download errors | check internet access; run `huggingface-cli login` if rate limited |
-| Empty-sketch error | draw darker/thicker lines or upload a clearer image |
+| ![A query with its chart](screenshots/query.png) | ![ER diagram](screenshots/schema.png) |
+
+![Analytics](screenshots/analytics.png)
+
+## Features
+
+- Natural language to SQL, shown for review and editing before it runs
+- Follow-up questions such as "only the South region"
+- Bar, line, area and pie charts, with PNG and CSV download
+- Interactive ER diagram with primary and foreign keys
+- Query history with search, reopen and delete
+- Analytics built from your own query history
+- Sign-in, request limits, light and dark themes
+
+## Tech stack
+
+| Part | Tools |
+|---|---|
+| Frontend | React, Vite, Tailwind CSS, Recharts, React Flow, Axios |
+| Backend | FastAPI, SQLAlchemy, Pydantic, psycopg, sqlglot |
+| Database | PostgreSQL (history can also use SQLite) |
+| AI | Google Gemini through an OpenAI-compatible API |
+| Hosting | Vercel, Render, Neon |
+
+## How it works
+
+```mermaid
+flowchart LR
+    U[Browser: React] -->|question| API[FastAPI]
+    API -->|question and schema| LLM[Gemini]
+    LLM -->|SQL| API
+    API -->|SQL for review| U
+    U -->|run| V[SQL validator]
+    V -->|read-only SELECT| DB[(Target database)]
+    V -->|question, SQL, status| H[(History database)]
+```
+
+The AI's SQL is treated as untrusted input. It is checked again at the moment it runs,
+including any edits made by hand.
+
+## Security
+
+- **Parser-based validation:** one `SELECT` only, with allowlists for tables and functions
+- **Read-only database user** as a second line of defence, plus a read-only session
+- **Limits:** 5 second query timeout and at most 500 rows
+- **Login:** scrypt password hash and expiring signed tokens
+- **Rate limits** on sign-in attempts and AI requests
+- **No stored results:** history keeps the question, SQL, timing and row count only
+- **Public demo:** visitors cannot connect other databases
+
+Your question and the table and column names are sent to the AI provider. A follow-up
+also sends the previous question and SQL. Result rows are not sent.
+
+## Accuracy
+
+**25 of 25** on the test set in [`backend/evaluation`](backend/evaluation), run with
+`gemini-3.5-flash-lite` in December 2026 (see [`report.md`](backend/evaluation/report.md)).
+It has 22 data questions, compared by result with hand-written SQL, and 3 requests that
+should be refused.
+
+This is a single run on a small, clean sample database with fairly clear questions. It
+does not mean the app is always right: SQL can run correctly and still answer the wrong
+question, so read it before trusting the result.
+
+## Run it locally
+
+You need Git, Python 3.13 or newer, Node.js, PostgreSQL 15 or newer and a Gemini API key.
+The commands are for Windows PowerShell; adjust the `psql` path to your version.
+
+```powershell
+git clone https://github.com/Rupeshkashyap2/QueryMind.git
+cd QueryMind
+
+$psql = "C:\Program Files\PostgreSQL\15\bin\psql.exe"
+& $psql -U postgres -f sample_data\00_create_databases.sql
+& $psql -U postgres -d shop_demo -f sample_data\01_schema.sql
+& $psql -U postgres -d shop_demo -f sample_data\02_seed.sql
+& $psql -U postgres -d shop_demo -f sample_data\03_readonly_role.sql
+& $psql -U postgres -d shop_demo -c "\password querymind_reader"
+```
+
+Backend:
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env
+notepad .env    # set LLM_API_KEY, LLM_MODEL and TARGET_DATABASE_URL
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+```
+
+Frontend, in a second terminal from the `QueryMind` folder:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. A login is optional locally. To switch it on, run
+`python -m app.security.make_password` with the virtual environment's Python.
+
+To deploy your own copy, see [DEPLOY.md](DEPLOY.md).
+
+## Tests
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m pytest -q          # some tests need TARGET_DATABASE_URL
+.\.venv\Scripts\python.exe -m evaluation.run     # uses your AI quota
+cd ..\frontend
+npm test
+```
+
+## Known limitations
+
+- One account. Everyone using it shares the history and the database connection.
+- PostgreSQL only, and only tables and views in the `public` schema.
+- Some valid SQL is rejected on purpose, such as recursive queries and unlisted functions.
+- Request limits are held in memory and reset when the server restarts.
+- No AI-written insights about results yet.
+
+## Possible next steps
+
+AI insights, explanations for hand-edited SQL, separate user accounts and support for
+other databases.
