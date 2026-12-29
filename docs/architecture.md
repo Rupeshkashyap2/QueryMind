@@ -15,6 +15,5 @@ Question -> schema -> LLM writes SQL -> validate -> user reviews
 - Only SELECT queries, checked with a SQL parser
 - Read-only database role, row limit, timeout
 
-## MVP
-Connect PostgreSQL, generate and run SQL, charts, insights,
-history, CSV export, follow-up questions
+
+
